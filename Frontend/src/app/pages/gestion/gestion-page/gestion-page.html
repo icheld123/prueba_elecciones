@@ -1,0 +1,33 @@
+<div>
+  <h1 class="text-3xl font-bold text-blue-900 mb-8">Gestión Electoral</h1>
+
+  <div class="flex gap-3 mb-10 border-b-2 border-gray-200 pb-4">
+    <button
+      (click)="tab = 'candidatos'"
+      [class]="tab === 'candidatos'
+        ? 'px-8 py-2.5 font-semibold text-white bg-blue-900 rounded-full shadow transition'
+        : 'px-8 py-2.5 font-semibold text-blue-900 bg-gray-100 rounded-full hover:bg-gray-200 transition'">
+      Candidatos
+    </button>
+    <button
+      (click)="tab = 'partidos'"
+      [class]="tab === 'partidos'
+        ? 'px-8 py-2.5 font-semibold text-white bg-blue-900 rounded-full shadow transition'
+        : 'px-8 py-2.5 font-semibold text-blue-900 bg-gray-100 rounded-full hover:bg-gray-200 transition'">
+      Partidos
+    </button>
+    <button
+      (click)="tab = 'votos'"
+      [class]="tab === 'votos'
+        ? 'px-8 py-2.5 font-semibold text-white bg-blue-900 rounded-full shadow transition'
+        : 'px-8 py-2.5 font-semibold text-blue-900 bg-gray-100 rounded-full hover:bg-gray-200 transition'">
+      Votos
+    </button>
+  </div>
+
+  <div class="mt-4">
+    <app-candidatos-feature *ngIf="tab === 'candidatos'"></app-candidatos-feature>
+    <app-partidos-feature *ngIf="tab === 'partidos'"></app-partidos-feature>
+    <app-votos-resumen *ngIf="tab === 'votos'"></app-votos-resumen>
+  </div>
+</div>
