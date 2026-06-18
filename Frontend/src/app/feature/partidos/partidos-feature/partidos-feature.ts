@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectorRef, NgZone } from '@angular/core';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { Partido } from '../../../shared/models/partido.model';
 import { PartidoService } from '../../../shared/service/partido.service';
@@ -22,7 +22,9 @@ export class PartidosFeature implements OnInit, OnDestroy {
   constructor(
     private fb: FormBuilder,
     private partidoService: PartidoService,
-    private refreshService: RefreshService
+    private refreshService: RefreshService,
+    private cdr: ChangeDetectorRef,
+    private zone: NgZone
   ) {
     this.form = this.fb.group({
       nombre: ['', Validators.required],
@@ -33,11 +35,11 @@ export class PartidosFeature implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.cargar();
+    this.zone.run(() => this.cargar());
 
     this.refreshService.refresh$
       .pipe(takeUntil(this.destroy$))
-      .subscribe(() => this.cargar());
+      .subscribe(() => this.zone.run(() => this.cargar()));
   }
 
   ngOnDestroy(): void {
@@ -47,7 +49,12 @@ export class PartidosFeature implements OnInit, OnDestroy {
 
   cargar(): void {
     this.partidoService.getAll().subscribe({
-      next: p => this.partidos = p,
+      next: p => {
+        this.zone.run(() => {
+          this.partidos = p;
+          this.cdr.detectChanges();
+        });
+      },
       error: () => this.error = 'Error al cargar partidos'
     });
   }
@@ -58,22 +65,28 @@ export class PartidosFeature implements OnInit, OnDestroy {
     if (this.editandoId) {
       this.partidoService.update(this.editandoId, partido).subscribe({
         next: () => {
-          this.mensaje = 'Partido actualizado';
-          this.error = '';
-          this.resetForm();
-          this.cargar();
-          this.refreshService.trigger();
+          this.zone.run(() => {
+            this.mensaje = 'Partido actualizado';
+            this.error = '';
+            this.resetForm();
+            this.cargar();
+            this.refreshService.trigger();
+            this.cdr.detectChanges();
+          });
         },
         error: (err) => this.error = err.error?.message || 'Error al actualizar'
       });
     } else {
       this.partidoService.create(partido).subscribe({
         next: () => {
-          this.mensaje = 'Partido creado';
-          this.error = '';
-          this.resetForm();
-          this.cargar();
-          this.refreshService.trigger();
+          this.zone.run(() => {
+            this.mensaje = 'Partido creado';
+            this.error = '';
+            this.resetForm();
+            this.cargar();
+            this.refreshService.trigger();
+            this.cdr.detectChanges();
+          });
         },
         error: (err) => this.error = err.error?.message || 'Error al crear'
       });
@@ -85,16 +98,20 @@ export class PartidosFeature implements OnInit, OnDestroy {
     this.mensaje = '';
     this.error = '';
     this.form.patchValue(p);
+    this.cdr.detectChanges();
   }
 
   eliminar(id: number): void {
     if (!confirm('¿Eliminar este partido?')) return;
     this.partidoService.delete(id).subscribe({
       next: () => {
-        this.mensaje = 'Partido eliminado';
-        this.error = '';
-        this.cargar();
-        this.refreshService.trigger();
+        this.zone.run(() => {
+          this.mensaje = 'Partido eliminado';
+          this.error = '';
+          this.cargar();
+          this.refreshService.trigger();
+          this.cdr.detectChanges();
+        });
       },
       error: (err) => this.error = err.error?.message || 'Error al eliminar'
     });

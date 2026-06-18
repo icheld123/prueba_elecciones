@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { Candidato } from '../../../shared/models/candidato.model';
 import { CandidatoService } from '../../../shared/service/candidato.service';
@@ -11,7 +11,7 @@ import { VotoService } from '../../../shared/service/voto.service';
   styleUrl: './votos-pagina.scss',
 })
 export class VotosPagina implements OnInit {
-    form: FormGroup;
+  form: FormGroup;
   candidatos: Candidato[] = [];
   mensaje = '';
   error = '';
@@ -19,7 +19,8 @@ export class VotosPagina implements OnInit {
   constructor(
     private fb: FormBuilder,
     private votoService: VotoService,
-    private candidatoService: CandidatoService
+    private candidatoService: CandidatoService,
+    private cdr: ChangeDetectorRef
   ) {
     this.form = this.fb.group({
       candidato: [null, Validators.required]
@@ -27,7 +28,10 @@ export class VotosPagina implements OnInit {
   }
 
   ngOnInit(): void {
-    this.candidatoService.getAll().subscribe(c => this.candidatos = c.filter(c => c.activo));
+    this.candidatoService.getAll().subscribe(c => {
+      this.candidatos = c.filter(c => c.activo);
+      this.cdr.detectChanges();
+    });
   }
 
   registrar(): void {
@@ -37,10 +41,12 @@ export class VotosPagina implements OnInit {
         this.mensaje = 'Voto registrado exitosamente';
         this.error = '';
         this.form.reset();
+        this.cdr.detectChanges();
       },
       error: (err) => {
         this.error = err.error?.message || 'Error al registrar el voto';
         this.mensaje = '';
+        this.cdr.detectChanges();
       }
     });
   }

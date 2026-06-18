@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { Candidato } from '../../../shared/models/candidato.model';
 import { Partido } from '../../../shared/models/partido.model';
@@ -26,7 +26,8 @@ export class CandidatosFeature implements OnInit, OnDestroy {
     private fb: FormBuilder,
     private candidatoService: CandidatoService,
     private partidoService: PartidoService,
-    private refreshService: RefreshService
+    private refreshService: RefreshService,
+    private cdr: ChangeDetectorRef
   ) {
     this.form = this.fb.group({
       nombre: ['', Validators.required],
@@ -41,7 +42,10 @@ export class CandidatosFeature implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.cargar();
-    this.partidoService.getAll().subscribe(p => this.partidos = p);
+    this.partidoService.getAll().subscribe(p => {
+      this.partidos = p;
+      this.cdr.detectChanges();
+    });
 
     this.refreshService.refresh$
       .pipe(takeUntil(this.destroy$))
@@ -55,7 +59,10 @@ export class CandidatosFeature implements OnInit, OnDestroy {
 
   cargar(): void {
     this.candidatoService.getAll().subscribe({
-      next: c => this.candidatos = c,
+      next: c => {
+        this.candidatos = c;
+        this.cdr.detectChanges();
+      },
       error: () => this.error = 'Error al cargar candidatos'
     });
   }
@@ -71,6 +78,7 @@ export class CandidatosFeature implements OnInit, OnDestroy {
           this.resetForm();
           this.cargar();
           this.refreshService.trigger();
+          this.cdr.detectChanges();
         },
         error: (err) => this.error = err.error?.message || 'Error al actualizar'
       });
@@ -103,6 +111,7 @@ export class CandidatosFeature implements OnInit, OnDestroy {
         this.error = '';
         this.cargar();
         this.refreshService.trigger();
+        this.cdr.detectChanges();
       },
       error: (err) => this.error = err.error?.message || 'Error al eliminar'
     });
