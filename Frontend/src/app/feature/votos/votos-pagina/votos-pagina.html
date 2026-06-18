@@ -1,0 +1,24 @@
+<div class="bg-gray-50 rounded-2xl border border-gray-200 p-8">
+  <form [formGroup]="form" (ngSubmit)="registrar()">
+    <div class="mb-8">
+      <label class="block text-sm font-semibold text-gray-700 mb-2">Candidato</label>
+      <select formControlName="candidato"
+        class="w-full border border-gray-300 rounded-lg px-4 py-3 text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white">
+        <option [ngValue]="null" disabled>Seleccione un candidato</option>
+        <option *ngFor="let c of candidatos" [value]="c.id">
+          {{ c.nombre }} {{ c.apellido }} — {{ c.documento }}
+        </option>
+      </select>
+    </div>
+    <button type="submit" [disabled]="form.invalid"
+      class="w-full bg-blue-900 text-white py-3 rounded-lg font-semibold hover:bg-blue-800 disabled:opacity-50 disabled:cursor-not-allowed transition text-base">
+      Registrar Voto
+    </button>
+  </form>
+  <div *ngIf="mensaje" class="mt-6 p-4 bg-green-50 border border-green-200 rounded-lg text-green-700 font-medium">
+    ✅ {{ mensaje }}
+  </div>
+  <div *ngIf="error" class="mt-6 p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 font-medium">
+    ❌ {{ error }}
+  </div>
+</div>

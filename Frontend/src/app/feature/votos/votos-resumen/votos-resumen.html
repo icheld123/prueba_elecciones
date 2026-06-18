@@ -1,0 +1,74 @@
+<div>
+  <div class="bg-blue-900 text-white rounded-2xl p-8 mb-8 flex items-center justify-between shadow">
+    <div>
+      <p class="text-sm font-semibold uppercase tracking-widest opacity-75 mb-1">Total de votos registrados</p>
+      <p class="text-6xl font-bold">{{ totalVotos }}</p>
+    </div>
+    <div class="text-8xl opacity-20">🗳️</div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+
+    <div>
+      <h3 class="text-lg font-bold text-blue-900 mb-4">Votos por partido</h3>
+      <div class="rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-blue-900 text-white">
+            <tr>
+              <th class="px-6 py-4 font-semibold tracking-wide">Partido</th>
+              <th class="px-6 py-4 font-semibold tracking-wide text-right">Votos</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-200">
+            <tr *ngFor="let v of votosPorPartido; let i = index"
+              [class]="i % 2 === 0 ? 'bg-white' : 'bg-gray-50'"
+              class="hover:bg-blue-50 transition">
+              <td class="px-6 py-4 font-medium">{{ v.partido }}</td>
+              <td class="px-6 py-4 text-right">
+                <span class="bg-blue-100 text-blue-900 px-3 py-1 rounded-full font-bold text-sm">
+                  {{ v.votos }}
+                </span>
+              </td>
+            </tr>
+            <tr *ngIf="votosPorPartido.length === 0">
+              <td colspan="2" class="px-6 py-10 text-center text-gray-400">Sin votos registrados</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div>
+      <h3 class="text-lg font-bold text-blue-900 mb-4">Votos por candidato</h3>
+      <div class="rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-blue-900 text-white">
+            <tr>
+              <th class="px-6 py-4 font-semibold tracking-wide">Candidato</th>
+              <th class="px-6 py-4 font-semibold tracking-wide text-right">Votos</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-200">
+            <tr *ngIf="cargando">
+              <td colspan="2" class="px-6 py-10 text-center text-gray-400">Cargando...</td>
+            </tr>
+            <tr *ngFor="let v of votosPorCandidato; let i = index"
+              [class]="i % 2 === 0 ? 'bg-white' : 'bg-gray-50'"
+              class="hover:bg-blue-50 transition">
+              <td class="px-6 py-4 font-medium">{{ v.candidato.nombre }} {{ v.candidato.apellido }}</td>
+              <td class="px-6 py-4 text-right">
+                <span class="bg-blue-100 text-blue-900 px-3 py-1 rounded-full font-bold text-sm">
+                  {{ v.conteo }}
+                </span>
+              </td>
+            </tr>
+            <tr *ngIf="!cargando && votosPorCandidato.length === 0">
+              <td colspan="2" class="px-6 py-10 text-center text-gray-400">Sin votos registrados</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
